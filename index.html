@@ -171,6 +171,10 @@ header{cursor:pointer}
 .pics img{flex:1 1 45%;min-width:0;max-width:calc(50% - 4px);border-radius:10px;background:#fff;object-fit:contain;aspect-ratio:4/3}
 .pcr{width:100%;color:var(--mute);font-size:12px}
 .lnk{border:0;background:none;color:var(--acc);padding:0;font:inherit;text-decoration:underline}
+.hc{display:block;width:100%;text-align:left;color:inherit}
+.hh{display:flex;justify-content:space-between;align-items:center}
+.hc svg{width:22px;height:22px;color:var(--mute)}
+.hc .big{display:block}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -436,7 +440,13 @@ function logUI(id){
 }
 const WC=["#FF7A45","#2EC4B6","#9A8CFF","#FFB830","#F2649B"];
 const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const homeUI=()=>`<div class="tiles"><button class="tile big" style="--c:#FF7A45" data-area="work"><span class="cnt">${SV('<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>')}</span><span class="tx"><span class="tn">Workouts</span><span class="pv">${S.days.length} workout${S.days.length==1?"":"s"} planned</span></span></button><button class="tile big" style="--c:#2EC4B6" data-area="food"><span class="cnt">${SV('<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>')}</span><span class="tx"><span class="tn">Food tracking</span><span class="pv">${S.prof&&S.prof.done&&tg(S.prof)?tg(S.prof).k.toLocaleString("en-GB")+" kcal daily target":"Set up your targets"}</span></span></button></div>`;
+const homeFood=()=>{
+  const t=S.prof&&S.prof.done&&tg(S.prof);
+  if(!t)return `<button class="tile big" style="--c:#2EC4B6" data-gp="prof"><span class="cnt">${SV('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')}</span><span class="tx"><span class="tn">Complete your profile</span><span class="pv">Get your daily calorie and macro targets</span></span></button>`;
+  const x=ft(),pc=(v,m)=>Math.min(100,Math.round(v/m*100)),M=[["Protein","p",t.pr],["Carbs","c",t.c],["Fat","f",t.f]];
+  return `<button class="ex pc hc" data-area="food"><span class="hh"><span class="hint">Daily target</span>${SV('<path d="M9 6l6 6-6 6"/>')}</span><span class="big">${t.k.toLocaleString("en-GB")}<small> kcal</small></span><span class="mac">${M.map(([n,k,m])=>`<span><i style="height:${pc(x[k],m)}%"></i><b>${m}g</b><em>${n}</em></span>`).join("")}</span></button>`;
+};
+const homeUI=()=>`<div class="tiles"><button class="tile big" style="--c:#FF7A45" data-area="work"><span class="cnt">${SV('<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>')}</span><span class="tx"><span class="tn">Workouts</span><span class="pv">${S.days.length} workout${S.days.length==1?"":"s"} planned</span></span></button>${homeFood()}</div>`;
 const ACT=[["Sedentary","Desk job, little exercise",1.2],["Lightly active","Training 1 to 3 days a week",1.375],["Moderately active","Training 3 to 5 days a week",1.55],["Very active","Training 6 to 7 days a week",1.725]];
 const GOALS=[["lose","Lose fat"],["keep","Maintain"],["gain","Build muscle"]];
 function tg(p){
@@ -576,7 +586,7 @@ const esc=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g
 const card=(e,act,key)=>`<div class="ex"><div style="display:flex;align-items:center"><button class="row grow" data-tog="${key}"><span class="grow"><b>${e.n}</b><small>${e.c} · ${e.m}${key[0]=="p"&&sets(e.id).filter(done).length?" · "+sets(e.id).filter(done).length+" done":""}</small></span><span>${open.has(key)?"−":"+"}</span></button>${act}</div>${open.has(key)?`<div class="how">${key[0]=="p"?logUI(e.id):""}${picHTML(e)}<ol>${e.s.map(x=>`<li>${x}</li>`).join("")}</ol><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+" exercise form")}" target="_blank" rel="noopener">Watch a demo</a>${e.id>=10000?`<br><button class="ghost" data-delcx="${e.id}" style="margin-top:10px">${delcx==e.id?"Tap again to delete this custom exercise":"Delete custom exercise"}</button>`:""}</div>`:""}</div>`;
 function plan(){
   if(home&&tpl)return tplUI();
-  if(home)return `<button class="back" data-area="">‹ Home</button><div class="tiles">${S.days.map((x,i)=>`<button class="tile" style="--c:${WC[i%WC.length]}" data-open="${i}"><span class="cnt">${x.items.length}</span><span class="tx"><span class="tn">${esc(x.name)}</span><span class="pv">${x.items.length?x.items.slice(0,3).map(id=>X(id).n).join(", "):"No exercises yet"}</span></span></button>`).join("")}<button class="tile" style="--c:#5B8CFF" data-tpl="1"><span class="cnt">${TPL.length}</span><span class="tx"><span class="tn">Templates</span><span class="pv">Ready-made routines: legs, push, pull and more</span></span></button></div><button class="tile plus" data-newday aria-label="Add workout">+</button>`;
+  if(home)return `<button class="back" data-area="">‹ Home</button><div class="tiles">${S.days.map((x,i)=>`<button class="tile" style="--c:${WC[i%WC.length]}" data-open="${i}"><span class="cnt">${x.items.length}</span><span class="tx"><span class="tn">${esc(x.name)}</span><span class="pv">${x.items.length?x.items.slice(0,3).map(id=>X(id).n).join(", "):"No exercises yet"}</span></span></button>`).join("")}</div><button class="tile plus" data-newday aria-label="Add workout">+</button><button class="tile" style="--c:#5B8CFF;margin-top:10px" data-tpl="1"><span class="cnt">${TPL.length}</span><span class="tx"><span class="tn">Templates</span><span class="pv">Ready-made routines: legs, push, pull and more</span></span></button>`;
   const d=S.days[S.sel];
   return `${restUI()}<button class="back" data-home>‹ All workouts</button>${note?`<div class="note">${note}</div>`:""}<div class="days">${S.days.map((x,i)=>`<button class="pill ${i==S.sel?"on":""}" style="--c:${WC[i%WC.length]}" data-day="${i}">${esc(x.name)}</button>`).join("")}<button class="pill" data-newday>+</button></div>
   <div class="wh">${editing?`<input class="title" id="dn" value="${esc(d.name)}" aria-label="Workout name"><button class="done" data-edit>Done</button>`:`<h2 class="wt">${esc(d.name)}</h2><button class="done fin" data-fin ${d.items.reduce((c,id)=>c+sets(id).filter(done).length,0)?"":"disabled"}>Complete workout</button><button class="x" data-edit aria-label="Edit workout">${PEN}</button>`}</div>
@@ -616,6 +626,7 @@ document.addEventListener("click",ev=>{
   else if(D.home!==undefined){home=true;editing=false;confirmDel=false;render()}
   else if(D.aset!==undefined){const id=+D.aset,a=sets(id,1),p=a[a.length-1]||(last(id)||[])[a.length]||{};a.push({w:p.w||"",r:p.r||"",ok:false});save();render()}
   else if(D.rset!==undefined){sets(+D.rset).pop();save();render()}
+  else if(D.gp!==undefined){area="food";fv="prof";tpl=false;tsel=null;render()}
   else if(D.area!==undefined){area=D.area||null;fv=null;tpl=false;tsel=null;render()}
   else if(D.fv!==undefined){fv=D.fv||null;sq="";mf="All";render()}
   else if(D.cs!==undefined){S.prof.done=true;save();fv=null;render()}
