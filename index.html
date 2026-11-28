@@ -157,6 +157,16 @@ header{cursor:pointer}
 .star.on svg{fill:currentColor}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .mgrid .chip{min-height:44px}
+.rest{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px;margin:4px 0 6px;box-shadow:var(--sh)}
+.rest .rl{font-weight:600;color:var(--mute)}
+.rest{flex-wrap:wrap}
+.rchips{display:flex;gap:6px;width:100%;padding:0 8px 4px 0}
+.rchips .chip{flex:1;min-height:36px;padding:0}
+.rest .rtm{flex:1;font:700 34px "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.rest.run{border-color:var(--acc)}
+.rest.run .rtm{color:var(--acc)}
+.rest.fin{background:#2DBE6C;border-color:#2DBE6C;color:#052811}
+.rest.fin .rl{color:#052811}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -171,7 +181,7 @@ header{cursor:pointer}
 <nav><button id="n0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Weekly plan</button><button id="n1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Exercises</button><button id="n2"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Progress</button></nav>
 <div id="sheet"><div class="panel" id="panel"></div></div>
 <script>
-const CATS=["Legs","Cable","Machines","Free weights","Core","Cardio","Stretching"];
+const CATS=["Legs","Cable","Machines","Free weights","Bodyweight","Core","Cardio","Stretching","Custom"];
 const RAW=`Leg Press|Machines|Quads, glutes|Sit with back flat and feet shoulder-width on the plate.;Lower until knees are about 90°.;Press up without locking your knees.
 Chest Press Machine|Machines|Chest, triceps|Set the seat so handles sit at mid-chest.;Press forward until arms are nearly straight.;Return slowly, keeping shoulder blades back.
 Lat Pulldown|Machines|Back, biceps|Grip the bar just wider than shoulders.;Lean back slightly and pull to upper chest.;Squeeze shoulder blades, then rise slowly.
@@ -233,15 +243,139 @@ Straight-Arm Pulldown|Cable|Lats|High cable, arms straight.;Sweep the bar down t
 Cable Woodchop|Cable|Obliques, core|Cable set high, stand side-on.;Rotate and pull diagonally across to the opposite hip.;Control it back.
 Pallof Press|Cable|Core|Cable at chest height, stand side-on.;Press the handle straight out and resist twisting.;Hold for 2 seconds, then return.
 Cable Reverse Fly|Cable|Rear delts|Cables set high, cross over and hold opposite handles.;Pull your arms out and back.;Return slowly.
-Cable Hip Abduction|Cable|Glutes|Ankle cuff on, hold the frame for balance.;Lift your leg out to the side.;Lower slowly.`;
+Cable Hip Abduction|Cable|Glutes|Ankle cuff on, hold the frame for balance.;Lift your leg out to the side.;Lower slowly.
+Treadmill Run|Cardio|Cardio, legs|Warm up with 5 minutes of walking.;Run at a pace where you could still hold a conversation.;Finish with a 5 minute walk.
+Treadmill Walk|Cardio|Cardio, legs|Set a flat or slight incline of 1 to 2%.;Walk briskly at 5 to 6 km/h, arms swinging.;Aim for 20 to 40 minutes.
+Treadmill Intervals|Cardio|Cardio, legs|Warm up for 5 minutes.;Alternate 1 minute fast with 2 minutes easy.;Repeat 6 to 8 rounds, then cool down.
+Spin Bike Intervals|Cardio|Legs, cardio|Seat at hip height with a little resistance on.;Sprint hard for 30 seconds, then ease off for 90 seconds.;Repeat 8 times.
+Recumbent Bike|Cardio|Low impact cardio|Adjust the seat so your legs are nearly straight at full push.;Pedal at a steady, comfortable pace.;Aim for 20 to 30 minutes.
+Assault Bike|Cardio|Full body cardio|Hold the handles and push and pull with your arms as you pedal.;Go hard for 20 to 30 seconds, then rest.;Repeat for 6 to 10 rounds.
+Ski Erg|Cardio|Back, arms, core|Stand tall with your arms overhead.;Pull the handles down and hinge slightly at the hips.;Return to the top and repeat at a steady rhythm.
+Skipping Rope|Cardio|Calves, cardio|Hold the handles by your hips, elbows in.;Turn the rope with your wrists and hop lightly.;Try 30 seconds on, 30 seconds off.
+Jacob’s Ladder|Cardio|Full body cardio|Step onto the rungs and climb with hands and feet together.;Keep a steady rhythm.;Start with 5 minutes.
+Outdoor Brisk Walk|Cardio|Cardio, legs|Walk at a pace that raises your heart rate.;Keep your posture tall.;Aim for 30 minutes or more.
+Outdoor Run|Cardio|Cardio, legs|Start with a few minutes of walking.;Run at an easy, conversational pace.;Walk to cool down afterwards.
+Swimming|Cardio|Full body cardio|Warm up with a few easy lengths.;Swim at a steady pace, resting between sets if needed.;Aim for 20 to 30 minutes.
+Battle Ropes|Cardio|Shoulders, core|Stand in a half squat holding the ropes.;Make alternating waves with your arms.;Work for 20 to 30 seconds, then rest.
+Lateral Seated Row|Machines|Back, rear delts|Adjust the seat and chest pad so the handles are within easy reach.;Sit tall with your chest on the pad and grip the handles.;Pull your elbows back and squeeze your shoulder blades together, then return slowly.
+Incline Chest Press Machine|Machines|Upper chest, shoulders|Set the seat so the handles start at upper chest height.;Press forward and up, then return slowly.
+Decline Chest Press Machine|Machines|Lower chest, triceps|Sit with the handles at lower chest level.;Press down and forward without shrugging, then return slowly.
+Seated Dip Machine|Machines|Triceps, chest|Grip the handles with elbows by your sides.;Press down until your arms are straight, then rise slowly.
+Assisted Dip|Machines|Triceps, chest|Kneel on the pad and grip the dip bars.;Lower until your elbows reach 90 degrees, then press up. Less assistance is harder.
+Bicep Curl Machine|Machines|Biceps|Set the seat so your upper arms rest flat on the pad.;Curl the handles up, then lower slowly.
+Tricep Extension Machine|Machines|Triceps|Keep your elbows tucked and your back against the pad.;Press the handles down until your arms are straight, then return slowly.
+Lateral Raise Machine|Machines|Shoulders|Place your arms against the pads, elbows level with the pivot.;Raise your arms out to shoulder height, then lower slowly.
+Reverse Fly Machine|Machines|Rear delts, upper back|Sit facing the pad with your chest supported.;Pull the handles out and back, squeezing your shoulder blades.
+Chest-Supported Row Machine|Machines|Back, rear delts|Press your chest against the pad and grip the handles.;Pull your elbows back and squeeze, then return slowly.
+High Row Machine|Machines|Upper back, lats|Sit with your chest against the pad and the handles above shoulder height.;Pull down and back to your ribs, then return slowly.
+T-Bar Row|Machines|Back|Stand on the platform and hinge forward with a flat back.;Pull the handle to your chest, then lower under control.
+Vertical Traction Machine|Machines|Lats, biceps|Choose a grip and sit with your thighs under the pad.;Pull the handles down to your shoulders, then rise slowly.
+Pullover Machine|Machines|Lats|Rest your elbows on the pads.;Sweep the bar down toward your hips, then return slowly.
+Abdominal Crunch Machine|Machines|Abs|Sit with the pads against your upper chest.;Curl forward by contracting your abs, then return slowly.
+Rotary Torso Machine|Machines|Obliques|Sit tall with your hips fixed and your arms on the pads.;Rotate your torso to one side, return, then switch sides.
+Lower Back Extension Machine|Machines|Lower back|Sit with your back against the pad.;Push back with control and return slowly. Keep the weight light.
+Back Extension|Machines|Lower back, glutes|Set the pad at hip level on the hyperextension bench.;Lower your torso with a flat back, then lift until your body is straight.
+Glute Drive Machine|Machines|Glutes|Sit with your upper back on the pad and the belt across your hips.;Drive your hips up and squeeze, then lower slowly.
+Standing Glute Machine|Machines|Glutes|Stand on the platform with your chest on the pad.;Kick one leg back, squeeze, then return slowly.
+Standing Leg Curl Machine|Machines|Hamstrings|Place the pad behind your lower calf.;Curl your heel toward your glute, then lower slowly.
+Belt Squat|Machines|Quads, glutes|Clip the belt on and stand on the platforms.;Squat down with an upright torso, then drive up.
+V-Squat Machine|Machines|Quads, glutes|Set your shoulders under the pads and your feet on the platform.;Squat to 90 degrees or lower, then press up without locking out.
+Pendulum Squat|Machines|Quads, glutes|Set your shoulders under the pads with your feet forward on the plate.;Squat deep with control, then drive up.
+Tibialis Raise|Machines|Shins|Sit or stand with your heels down and your toes under the pad.;Lift your toes toward your shins, then lower slowly.
+Glute Ham Raise|Machines|Hamstrings, glutes|Lock your feet in and set your knees on the pad.;Lower your torso with control, then curl back up.
+Smith Machine Bench Press|Machines|Chest, triceps|Lie under the bar with your eyes below it.;Lower to your chest, press up, then twist the bar to rack it.
+Smith Machine Shoulder Press|Machines|Shoulders|Sit on a bench with the bar at chin height.;Press overhead, then lower to your chin.
+Low-to-High Cable Fly|Cable|Upper chest|Set the pulleys low and step forward.;Sweep your hands up and together to chest height, then lower slowly.
+High-to-Low Cable Fly|Cable|Lower chest|Set the pulleys high and step forward.;Bring your hands down and together toward your hips, then return.
+Single-Arm Cable Row|Cable|Back|Sit or stand square to the cable with your chest up.;Pull the handle to your ribs, then extend slowly.
+Single-Arm Lat Pulldown|Cable|Lats|Kneel or sit under the high pulley.;Pull the handle down to your shoulder, then rise slowly.
+Cable Front Raise|Cable|Shoulders|Face away from a low cable with the handle between your legs.;Raise your arm to shoulder height, then lower slowly.
+Cable Upright Row|Cable|Shoulders, traps|Hold a bar on a low cable.;Pull to chest height with your elbows leading, then lower.
+Cable Tricep Kickback|Cable|Triceps|Hinge forward with your elbow by your side.;Straighten your arm back, then return slowly.
+Barbell Back Squat|Free weights|Quads, glutes|Set the bar on your upper back and unrack it.;Squat to parallel or lower, then drive up.
+Front Squat|Free weights|Quads, core|Rest the bar on your front shoulders with elbows high.;Squat down with an upright torso, then stand.
+Conventional Deadlift|Free weights|Back, glutes, hamstrings|Stand with the bar over mid-foot and grip just outside your legs.;Keep your back flat and drive through the floor.
+Sumo Deadlift|Free weights|Glutes, inner thighs|Take a wide stance with toes out and grip inside your knees.;Push the floor apart and stand tall.
+Trap Bar Deadlift|Free weights|Legs, back|Stand inside the hex bar and grip the handles.;Push through your feet and stand tall, then lower.
+Barbell Bench Press|Free weights|Chest, triceps|Lie with your eyes under the bar and feet planted.;Lower to mid-chest, then press up.
+Incline Barbell Bench Press|Free weights|Upper chest|Set the bench to about 30 degrees.;Lower to your upper chest, then press up.
+Close-Grip Bench Press|Free weights|Triceps, chest|Grip the bar shoulder-width.;Lower with your elbows tucked, then press up.
+Barbell Overhead Press|Free weights|Shoulders|Hold the bar at your collarbone.;Press overhead, moving your head through, then lower.
+Barbell Bent-Over Row|Free weights|Back|Hinge forward with a flat back.;Pull the bar to your lower ribs, then lower.
+Barbell Hip Thrust|Free weights|Glutes|Rest your upper back on a bench with the bar over your hips.;Drive up until your body is straight, then lower.
+Barbell Romanian Deadlift|Free weights|Hamstrings, glutes|Hold the bar at hip height.;Push your hips back, lower to mid-shin, then stand.
+Barbell Curl|Free weights|Biceps|Hold a straight or EZ bar with an underhand grip.;Curl up with your elbows still, then lower slowly.
+EZ Bar Skull Crusher|Free weights|Triceps|Lie on a bench holding the bar over your chest.;Bend your elbows to lower toward your forehead, then extend.
+Landmine Press|Free weights|Shoulders, chest|Hold the end of the bar at your shoulder.;Press up and forward, then lower slowly.
+Good Morning|Free weights|Hamstrings, lower back|Hold a bar across your upper back with a soft knee bend.;Hinge at the hips until your torso is near parallel, then stand.
+Barbell Shrug|Free weights|Traps|Hold the bar at your thighs.;Shrug your shoulders straight up, then lower.
+Incline Dumbbell Press|Free weights|Upper chest, shoulders|Set the bench to about 30 degrees with dumbbells at your shoulders.;Press up and together, then lower under control.
+Dumbbell Fly|Free weights|Chest|Lie back with your arms over your chest and a slight elbow bend.;Open your arms wide, then bring them back together.
+Incline Dumbbell Fly|Free weights|Upper chest|Set the bench to about 30 degrees.;Open your arms wide, then squeeze back up.
+Dumbbell Floor Press|Free weights|Chest, triceps|Lie on the floor with dumbbells at your chest.;Press up, then lower until your triceps touch the floor.
+Dumbbell Pullover|Free weights|Lats, chest|Lie across a bench holding one dumbbell over your chest.;Lower it behind your head with arms slightly bent, then pull back.
+Arnold Press|Free weights|Shoulders|Start with your palms facing you at chest height.;Rotate your palms out as you press overhead, then reverse.
+Front Raise|Free weights|Front delts|Hold dumbbells in front of your thighs.;Raise to shoulder height, then lower slowly.
+Bent-Over Rear Delt Fly|Free weights|Rear delts|Hinge forward holding light dumbbells.;Raise your arms out to the sides, then lower.
+Dumbbell Shrug|Free weights|Traps|Hold heavy dumbbells at your sides.;Shrug straight up, hold briefly, then lower.
+Bent-Over Dumbbell Row|Free weights|Back|Hinge forward with a flat back.;Pull both dumbbells to your ribs, then lower.
+Chest-Supported Dumbbell Row|Free weights|Mid back|Lie chest down on an incline bench.;Row the dumbbells up, squeeze, then lower.
+Renegade Row|Free weights|Back, core|Start in a plank with a hand on each dumbbell.;Row one dumbbell up while keeping your hips still, then alternate.
+Alternating Dumbbell Curl|Free weights|Biceps|Stand with dumbbells at your sides.;Curl one arm at a time, turning your palm up, then lower.
+Dumbbell Hammer Curl|Free weights|Biceps, forearms|Hold dumbbells with your palms facing in.;Curl up without swinging, then lower slowly.
+Incline Dumbbell Curl|Free weights|Biceps|Lie back on an incline bench with your arms hanging.;Curl up, then lower to a full stretch.
+Concentration Curl|Free weights|Biceps|Sit with your elbow braced against your inner thigh.;Curl up and squeeze, then lower slowly.
+Dumbbell Skull Crusher|Free weights|Triceps|Lie back holding dumbbells over your chest.;Bend your elbows to lower beside your head, then extend.
+Overhead Dumbbell Tricep Extension|Free weights|Triceps|Hold one dumbbell overhead with both hands.;Lower it behind your head, then extend.
+Tricep Kickback|Free weights|Triceps|Hinge forward with your elbows by your sides.;Straighten your arms back, then return.
+Single-Leg Romanian Deadlift|Free weights|Hamstrings, glutes|Hold a dumbbell and balance on one leg.;Hinge forward with a flat back, then stand.
+Dumbbell Deadlift|Free weights|Back, glutes, hamstrings|Stand with dumbbells at your sides.;Hinge, lower to mid-shin with a flat back, then stand.
+Dumbbell Calf Raise|Free weights|Calves|Hold dumbbells and stand on a step edge.;Rise onto your toes, then lower for a full stretch.
+Dumbbell Thruster|Free weights|Full body|Hold dumbbells at your shoulders.;Squat, then drive up and press overhead in one move.
+Dumbbell Lateral Lunge|Free weights|Inner thighs, glutes|Hold a dumbbell at your chest.;Step wide to one side and sit back, then push back to centre.
+Curtsy Lunge|Free weights|Glutes, quads|Hold dumbbells at your sides.;Step one foot behind and across, lower, then return.
+Farmer’s Carry|Free weights|Grip, core|Hold heavy dumbbells at your sides.;Walk tall with short steps for 30 to 40 metres.
+Suitcase Carry|Free weights|Core, grip|Hold one heavy dumbbell at your side.;Walk upright without leaning, then switch hands.
+Kettlebell Swing|Free weights|Glutes, hamstrings|Hinge with the bell between your legs.;Snap your hips forward to swing it to chest height.
+Turkish Get-Up|Free weights|Full body|Lie on your back holding a weight over one shoulder.;Rise to standing in steps, then reverse the move.
+Push-Up|Bodyweight|Chest, triceps|Start in a plank with your hands under your shoulders.;Lower your chest to the floor, then press up.
+Pull-Up|Bodyweight|Back, biceps|Hang from the bar with an overhand grip.;Pull your chin over the bar, then lower fully.
+Chin-Up|Bodyweight|Biceps, back|Hang with an underhand grip.;Pull your chin over the bar, then lower fully.
+Parallel Bar Dip|Bodyweight|Chest, triceps|Support yourself on the bars with straight arms.;Lower until your elbows reach 90 degrees, then press up.
+Inverted Row|Bodyweight|Back|Lie under a bar with your arms straight and body in a line.;Pull your chest to the bar, then lower.
+TRX Row|Bodyweight|Back, biceps|Hold the straps and lean back with a straight body.;Pull your chest to your hands, then lower.
+Bodyweight Squat|Bodyweight|Quads, glutes|Stand shoulder-width apart.;Sit back and down, then stand.
+Glute Bridge|Bodyweight|Glutes|Lie on your back with your knees bent.;Drive your hips up and squeeze, then lower.
+Burpee|Bodyweight|Full body|Drop to a plank and do a push-up.;Jump your feet in and leap up.
+Mountain Climbers|Bodyweight|Core, cardio|Start in a plank.;Drive your knees toward your chest in quick alternation.
+Box Jump|Bodyweight|Legs, power|Stand facing a box.;Jump up with both feet, land softly, then step down.
+Superman|Bodyweight|Lower back|Lie face down with your arms extended.;Lift your arms and legs together, then lower.
+Ab Wheel Rollout|Core|Abs|Kneel holding the wheel.;Roll forward with a braced core, then pull back.
+Side Plank|Core|Obliques|Lie on your side on one forearm.;Lift your hips so your body is straight and hold.
+Hanging Leg Raise|Core|Lower abs|Hang from a bar.;Raise straight legs to hip height, then lower slowly.
+Decline Sit-Up|Core|Abs|Lock your feet on a decline bench.;Curl up to sitting, then lower slowly.
+Dumbbell Side Bend|Core|Obliques|Hold a dumbbell in one hand.;Bend sideways, then return upright.
+Sled Push|Cardio|Legs, full body|Lean into the sled with your arms straight.;Drive with short, powerful steps.
+Medicine Ball Slam|Cardio|Full body, core|Lift the ball overhead.;Slam it to the floor with force and catch it on the bounce.
+Curved Treadmill|Cardio|Legs, cardio|Start by walking to get the belt moving.;Run at your own pace, driving your legs.
+Calf Stretch|Stretching|Calves|Press your hands on a wall with one leg back.;Keep your heel down and hold 30 seconds per leg.
+Figure-Four Glute Stretch|Stretching|Glutes|Lie back and cross one ankle over the opposite knee.;Pull the thigh toward you and hold 30 seconds per side.
+Lat Stretch|Stretching|Lats|Hold a rail and sit your hips back.;Lean away and hold 30 seconds.
+Cross-Body Shoulder Stretch|Stretching|Shoulders|Pull one arm across your chest.;Hold 30 seconds per arm.
+Triceps Stretch|Stretching|Triceps|Reach one hand down behind your head.;Push the elbow gently with the other hand and hold 30 seconds.
+Butterfly Stretch|Stretching|Inner thighs|Sit with the soles of your feet together.;Press your knees down gently and hold 30 seconds.
+Knee-to-Chest Stretch|Stretching|Lower back, glutes|Lie on your back and hug one knee in.;Hold 30 seconds per side.
+Thoracic Rotation|Stretching|Upper back|Kneel on all fours with one hand behind your head.;Rotate and open your elbow to the ceiling, then switch.`;
 const EX=RAW.split("\n").map((l,i)=>{const[n,c,m,s]=l.split("|");return{id:i,n,c,m,s:s.split(";")}});
+const X=id=>id>=10000?((S.custom||[]).find(c=>c.id==id)||{id,n:"Removed exercise",c:"Custom",m:"",s:[""]}):EX[id];
+const ALL=()=>EX.concat((S.custom||[]).filter(c=>!c.del));
 let S={days:[1,2,3].map(i=>({name:"Day "+i,items:[]})),sel:0};
 try{const r=localStorage.getItem("gymplan1");if(r){const p=JSON.parse(r);if(p&&p.days&&p.days.length)S=p}}catch(e){}
 const save=()=>{try{localStorage.setItem("gymplan1",JSON.stringify(S))}catch(e){}};
-let tab=0,open=new Set(),q="",cat="All",fOpen=false,editing=false,confirmDel=false,noClick=0,home=true,note="",range=3,po=new Set(),area=null,fv=null,fx=false,meal="Breakfast",ff=null,sq="",rd=null,mf="All",hd=null,hm=null;
+let tab=0,open=new Set(),q="",cat="All",fOpen=false,editing=false,confirmDel=false,noClick=0,home=true,note="",range=3,po=new Set(),area=null,fv=null,fx=false,meal="Breakfast",ff=null,sq="",rd=null,mf="All",hd=null,hm=null,qp={},cf=null,delcx=0;
 S.log=S.log||{};
 const TD=()=>new Date(Date.now()-36e5).toLocaleDateString("en-CA");
-const flush=()=>{const o=S.draft;Object.keys(o.ex).forEach(id=>{const ok=o.ex[id].filter(done);if(ok.length){S.log[o.d]=S.log[o.d]||{};S.log[o.d][id]=(S.log[o.d][id]||[]).concat(ok.map(s=>({w:s.w,r:s.r})))}});S.draft={d:TD(),ex:{}};save()};
+const flush=()=>{const o=S.draft;Object.keys(o.ex).forEach(id=>{const ok=o.ex[id].filter(done);if(ok.length){S.log[o.d]=S.log[o.d]||{};S.log[o.d][id]=(S.log[o.d][id]||[]).concat(ok.map(s=>s.m!==undefined?{m:s.m}:{w:s.w,r:s.r}))}});S.draft={d:TD(),ex:{}};save()};
 const dr=()=>{if(!S.draft){S.draft={d:TD(),ex:S.log[TD()]||{}};delete S.log[TD()]}else if(S.draft.d!==TD())flush();return S.draft.ex};
 const sets=(id,make)=>{const x=dr();if(make)x[id]=x[id]||[];return x[id]||[]};
 function hist(id){return Object.keys(S.log).sort().map(d=>({d,sets:(S.log[d][id]||[]).filter(done)})).filter(h=>h.sets.length)}
@@ -250,9 +384,19 @@ const inp=(id,i,f,v,ph,pl)=>`<input type="number" inputmode="${f=="r"?"numeric":
 const planOf=(id,make)=>{const d=S.days[S.sel];if(make){d.plan=d.plan||{};d.plan[id]=d.plan[id]||[]}return (d.plan||{})[id]||[]};
 const fmt=a=>a.map(s=>(s.w||0)+"kg × "+(s.r||0)).join(", ");
 const done=s=>s.ok!==false;
+const syncT=id=>{if(!sets(id).some(done))delete dr()[id]};
+const modeOf=id=>{const d=S.days[S.sel];return(d.mode&&d.mode[id])||(X(id).c=="Cardio"?"t":"s")};
+const tpOf=id=>{const d=S.days[S.sel];return(d.tp&&d.tp[id])||""};
 function logUI(id){
-  const p=planOf(id);
-  if(editing)return `<div class="log"><p class="hint">Planned sets for this workout</p>${p.map((s,i)=>`<div class="srow"><b>${i+1}</b>${inp(id,i,"w",s.w,"kg",1)}${inp(id,i,"r",s.r,"reps",1)}<button class="x" data-rpset="${id}" data-i="${i}" aria-label="Remove planned set">×</button></div>`).join("")}<button class="ghost" data-apset="${id}" style="margin:0 0 12px">Add planned set</button></div>`;
+  const p=planOf(id),md=modeOf(id),tg2=`<div class="two" style="margin:0 0 10px">${[["s","Sets"],["t","Time"]].map(([m,l])=>`<button class="chip ${md==m?"on":""}" data-mode="${id}:${m}">${l}</button>`).join("")}</div>`;
+  if(editing&&md=="t")return `<div class="log">${tg2}<p class="hint">Planned time (minutes)</p><input class="search" type="number" inputmode="decimal" placeholder="minutes" data-tp="${id}" value="${esc(tpOf(id))}" style="margin-bottom:12px"></div>`;
+  if(editing)return `<div class="log">${tg2}<p class="hint">Set your target once, then fine-tune any set below.</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">${[["s","Sets",p.length||""],["r","Reps",p[0]?p[0].r:""],["w","kg",p[0]?p[0].w:""]].map(([k,l,v])=>`<label class="fld" style="margin:0;font-size:14px">${l}<input class="search" type="number" inputmode="decimal" data-qp="${k}" data-qid="${id}" value="${esc(v)}"></label>`).join("")}</div><button class="add" data-qpa="${id}" style="margin:0 0 14px">Apply to all sets</button><p class="hint">Planned sets for this workout</p>${p.map((s,i)=>`<div class="srow"><b>${i+1}</b>${inp(id,i,"w",s.w,"kg",1)}${inp(id,i,"r",s.r,"reps",1)}<button class="x" data-rpset="${id}" data-i="${i}" aria-label="Remove planned set">×</button></div>`).join("")}<button class="ghost" data-apset="${id}" style="margin:0 0 12px">Add planned set</button></div>`;
+  if(md=="t"){
+    const x2=dr(),pt=tpOf(id);
+    if(!x2[id]||!x2[id][0]||x2[id][0].m===undefined)x2[id]=[{m:pt,ok:false}];
+    const s=x2[id][0],l=last(id);
+    return `<div class="log"><p class="hint">${pt?"Plan: "+pt+" min":"No time set. Tap the pencil to add one."}</p>${l?`<p class="hint">Last time: ${fmt(l)}</p>`:""}<p class="hint"><b>What you did today</b></p><div class="srow" style="grid-template-columns:1fr 40px"><input type="number" inputmode="decimal" placeholder="minutes" value="${esc(s.m)}" data-ex="${id}" data-i="0" data-f="m"><button class="x ck ${done(s)?"on":""}" data-tick="${id}" data-i="0" aria-label="Mark done">✓</button></div></div>`;
+  }
   const x=dr();
   if(p.length&&!x[id]){sets(id,1);p.forEach(s=>x[id].push({w:s.w,r:s.r,ok:false}))}
   const a=sets(id),l=last(id);
@@ -307,6 +451,7 @@ const histUI=()=>{
   }).join("");
   return `<button class="back" data-fv="">‹ Food</button><h2 class="wt" style="margin:4px 0 10px">History</h2>${body||`<div class="empty">No food logged yet. Days you log food on will show up here.</div>`}`;
 };
+const custUI=()=>`<div class="stick"><div class="top"><h2>Custom exercise</h2><button class="done" data-shut>Cancel</button></div></div><label class="fld">Name<input class="search" data-cf="n" value="${esc(cf.n)}"></label><label class="fld">Description (optional)<textarea class="search" data-cf="d" style="min-height:110px;padding:10px">${esc(cf.d)}</textarea></label><p class="hint">Put each step on its own line if you like.</p><button class="add" data-savecx>${cf.add?"Save and add to this workout":"Save"}</button>`;
 const MEALS=["Breakfast","Lunch","Dinner","Snacks"];
 const lg=()=>{S.food=S.food||{};const d=TD();return S.food[d]=S.food[d]||[]};
 const slist=()=>{const q=sq.toLowerCase(),m=(S.myf||[]).map((x,i)=>[x,i]).filter(([x])=>x.n.toLowerCase().includes(q)).slice(0,8);return m.map(([x,i])=>`<div class="ex"><button class="row" data-usef="${i}"><span class="grow"><b>${esc(x.n)}</b><small>${x.u?"per 100 g":"per serving"} · ${Math.round(x.k)} kcal · ${Math.round(x.p)}g protein</small></span><span class="tick">+ Add</span></button></div>`).join("")||`<div class="empty" style="padding:14px 4px">${(S.myf||[]).length?"No matches.":"Foods you add or scan are saved here for next time."}</div>`};
@@ -314,8 +459,36 @@ const logScreen=()=>{
   const a=lg(),t=ft();
   return `<button class="back" data-fv="">‹ Food</button><h2 class="wt" style="margin:4px 0 4px">Log food</h2><p class="hint" style="margin:0 0 10px">Today: ${Math.round(t.k)} kcal · ${Math.round(t.p)}g protein</p><div class="chips">${MEALS.map(m=>`<button class="chip ${m==meal?"on":""}" data-meal="${m}">${m}</button>`).join("")}</div><div class="two"><button class="add" data-scan style="margin:0">Scan barcode</button><button class="ghost" data-newf style="margin:0">Add manually</button></div><h2 class="ph" style="font-size:22px">Saved foods</h2><input class="search" id="sq" placeholder="Search saved foods" value="${esc(sq)}"><div id="sl" style="margin-top:8px">${slist()}</div>${MEALS.map(m=>{const es=a.map((e,i)=>[e,i]).filter(([e])=>e.m==m);return es.length?`<h2 class="ph" style="font-size:22px">${m}</h2>`+es.map(([e,i])=>`<div class="sw"><button class="del" data-rmf="${i}">Delete</button><div class="ex slide"><div class="row"><span class="grow"><b>${esc(e.n)}</b><small>${e.q} · P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g</small></span><span>${Math.round(e.k)} kcal</span></div></div></div>`).join(""):""}).join("")}`;
 };
-const formUI=()=>`<div class="stick"><div class="top"><h2>${ff.create?"Create food":"Add food"}</h2><button class="done" data-shut>Cancel</button></div></div>${ff.msg?`<p class="hint">${ff.msg}</p>`:""}<label class="fld">Name<input class="search" data-ff="n" value="${esc(ff.n)}"></label><div class="chips"><button class="chip ${ff.u?"on":""}" data-fu="100">Per 100 g</button><button class="chip ${ff.u?"":"on"}" data-fu="0">Per serving</button></div>${[["k","Calories (kcal)"],["p","Protein (g)"],["c","Carbs (g)"],["f","Fat (g)"]].map(([k,l])=>`<label class="fld">${l}<input class="search" type="number" inputmode="decimal" data-ff="${k}" value="${esc(ff[k])}"></label>`).join("")}${ff.create?"":`<label class="fld">${ff.u?"Amount eaten (g)":"Servings eaten"}<input class="search" type="number" inputmode="decimal" data-ff="a" value="${esc(ff.a)}"></label>`}${ff.create?`<p class="hint" style="margin:0 0 6px">Usually eaten at</p><div class="chips">${MEALS.map(m=>`<button class="chip ${(ff.ms||[]).includes(m)?"on":""}" data-fms="${m}">${m}</button>`).join("")}</div>`:`<div class="chips">${MEALS.map(m=>`<button class="chip ${m==meal?"on":""}" data-fmeal="${m}">${m}</button>`).join("")}</div>`}<button class="add" data-addf>${ff.create?"Save to My library":"Add to "+meal}</button>`;
+const formUI=()=>`<div class="stick"><div class="top"><h2>${ff.create?"Create food":"Add food"}</h2><button class="done" data-shut>Cancel</button></div></div><p class="hint" id="fm">${ff.msg||""}</p><button class="ghost" data-lbl style="margin:0 0 12px">Scan nutrition label</button><input type="file" accept="image/*" id="lbl" hidden><label class="fld">Name<input class="search" data-ff="n" value="${esc(ff.n)}"></label><div class="chips"><button class="chip ${ff.u?"on":""}" data-fu="100">Per 100 g</button><button class="chip ${ff.u?"":"on"}" data-fu="0">Per serving</button></div>${[["k","Calories (kcal)"],["p","Protein (g)"],["c","Carbs (g)"],["f","Fat (g)"]].map(([k,l])=>`<label class="fld">${l}<input class="search" type="number" inputmode="decimal" data-ff="${k}" value="${esc(ff[k])}"></label>`).join("")}${ff.create?"":`<label class="fld">${ff.u?"Amount eaten (g)":"Servings eaten"}<input class="search" type="number" inputmode="decimal" data-ff="a" value="${esc(ff.a)}"></label>`}${ff.create?`<p class="hint" style="margin:0 0 6px">Usually eaten at</p><div class="chips">${MEALS.map(m=>`<button class="chip ${(ff.ms||[]).includes(m)?"on":""}" data-fms="${m}">${m}</button>`).join("")}</div>`:`<div class="chips">${MEALS.map(m=>`<button class="chip ${m==meal?"on":""}" data-fmeal="${m}">${m}</button>`).join("")}</div>`}<button class="add" data-addf>${ff.create?"Save to My library":"Add to "+meal}</button>`;
 const openForm=()=>{$("panel").innerHTML=formUI();$("sheet").classList.add("open")};
+function parseLabel(t){
+  const T=t.replace(/(\d),(\d{3})(?!\d)/g,"$1$2").replace(/(\d),(\d)/g,"$1.$2"),L=T.split("\n");
+  const first=(re,not)=>{for(const l of L){if(re.test(l)&&!(not&&not.test(l))){const m=l.match(/(\d+(?:\.\d+)?)\s*g\b/i)||l.match(/(\d+(?:\.\d+)?)/);if(m)return parseFloat(m[1])}}return null};
+  let k=null;const mk=T.match(/(\d+(?:\.\d+)?)\s*kcal/i),mj=T.match(/(\d+)\s*kj/i);
+  if(mk)k=parseFloat(mk[1]);else if(mj)k=Math.round(parseFloat(mj[1])/4.184);
+  const ok=(v,mx)=>v!=null&&v>=0&&v<=mx?v:null;
+  let a=null;for(const m of T.matchAll(/per\s*(\d{1,4})\s*g/gi)){if(+m[1]!=100){a=+m[1];break}}
+  return{k:ok(k,950),f:ok(first(/^\W*fat\b/i),100),c:ok(first(/carbohydrate/i,/sugar/i),100),p:ok(first(/protein/i),100),a};
+}
+async function readLabel(file){
+  const say=m=>{const e=$("fm");if(e)e.textContent=m};
+  try{
+    say("Loading the reader. The first time needs a few MB of signal…");
+    if(!window.Tesseract)await new Promise((ok,bad)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=bad;document.head.appendChild(s)});
+    const img=await createImageBitmap(file),sc=Math.min(1,1800/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+    cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+    const cx=cv.getContext("2d");cx.drawImage(img,0,0,cv.width,cv.height);
+    const id=cx.getImageData(0,0,cv.width,cv.height),d=id.data;
+    for(let i=0;i<d.length;i+=4){const g=Math.max(0,Math.min(255,(0.3*d[i]+0.59*d[i+1]+0.11*d[i+2]-128)*1.5+128));d[i]=d[i+1]=d[i+2]=g}
+    cx.putImageData(id,0,0);
+    const r=await Tesseract.recognize(cv,"eng",{logger:m=>{if(m.status=="recognizing text")say("Reading the label… "+Math.round(m.progress*100)+"%")}});
+    const v=parseLabel(r.data.text),got=[v.k,v.p,v.c,v.f].filter(x=>x!=null).length;
+    ff.u=100;ff.k=v.k??"";ff.p=v.p??"";ff.c=v.c??"";ff.f=v.f??"";ff.a=String(v.a||100);
+    ff.msg=got?"Read from the label (per 100 g). Check every number against the pack.":"Couldn’t read the label clearly. Try again with good light and the label flat, or enter it by hand.";
+    openForm();
+  }catch(e){say("Couldn’t read that photo. Check your signal and try again, or enter the numbers by hand.")}
+}
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id=="lbl"&&t.files&&t.files[0]){readLabel(t.files[0]);t.value=""}});
 function stopScan(){try{rd&&rd.reset()}catch(e){}rd=null}
 function scan(){
   $("panel").innerHTML=`<div class="stick"><div class="top"><h2>Scan barcode</h2><button class="done" data-stop>Cancel</button></div></div><video id="vid" playsinline muted style="width:100%;border-radius:16px;background:#000"></video><p class="hint" id="sm">Point the camera at the barcode.</p>`;
@@ -345,10 +518,11 @@ const foodUI=()=>{
 const r1=x=>Math.round(x*10)/10;
 const win=()=>{const d=new Date();d.setMonth(d.getMonth()-range);return d.toLocaleDateString("en-CA")};
 function cmp(all){
-  const s=all.filter(x=>x.d>=win()).map(x=>Math.max(...x.sets.map(t=>+t.w||0)));
+  const s=all.filter(x=>x.d>=win()).map(x=>Math.max(...x.sets.map(t=>t.m!==undefined?+t.m||0:+t.w||0)));
   if(s.length<2)return `<p class="hint" style="margin:0 0 6px">Needs two sessions in this range to compare.</p>`;
   const k=Math.min(3,Math.floor(s.length/2)),av=a=>a.reduce((p,c)=>p+c,0)/a.length,a=av(s.slice(0,k)),b=av(s.slice(-k)),df=r1(b-a);
-  return `<p class="cmp">Start ${r1(a)}kg, now ${r1(b)}kg <b class="${df<0?"neg":"pos"}">(${df>0?"+":""}${df}kg)</b></p>`;
+  const u=all.some(x=>x.sets.some(t=>t.m!==undefined))?" min":"kg";
+  return `<p class="cmp">Start ${r1(a)}${u}, now ${r1(b)}${u} <b class="${df<0?"neg":"pos"}">(${df>0?"+":""}${df}${u})</b></p>`;
 }
 const progHead=()=>`<div class="chips" style="padding-top:10px">${[[1,"1 month"],[3,"3 months"]].map(([m,l])=>`<button class="chip ${range==m?"on":""}" data-range="${m}">${l}</button>`).join("")}</div>`;
 const bkUI=()=>`<h2 class="ph">Backup</h2><div class="ex pc"><p class="hint" style="margin:0 0 8px">Copy your data and keep it somewhere safe, like Notes. Paste it here later to restore it.</p><textarea id="bk" class="search" style="min-height:84px;padding:10px"></textarea><div class="two" style="margin-top:8px"><button class="ghost" data-bk="copy">Copy backup</button><button class="ghost" data-bk="load">Restore</button></div><p class="hint" id="bkm" style="margin:0"></p></div>`;
@@ -357,25 +531,25 @@ function prog(){
   const ws=S.days.filter(d=>d.items.length);
   if(!ws.length)return `<div class="empty">Add exercises to a workout and they will show up here.</div>`;
   return ws.map(d=>{const di=S.days.indexOf(d),o=po.has(di);return `<button class="ph2" data-po="${di}" style="--c:${WC[di%WC.length]}"><span class="dot"></span><span class="grow"><span class="ph">${esc(d.name)}</span><small>${d.items.length} exercise${d.items.length==1?"":"s"}</small></span><span class="chev">${o?"−":"+"}</span></button>`+(o?d.items.map(id=>{
-    const e=EX[id],p=(d.plan||{})[id]||[],all=hist(id),h=all.filter(x=>x.d>=win()).slice(-3).reverse(),best=Math.max(0,...all.flatMap(x=>x.sets.map(s=>+s.w||0)));
-    return `<div class="ex pc"><b>${e.n}</b><p class="hint" style="margin:2px 0 6px">Target: ${p.length?fmt(p):"not set"}${best?" · Best "+best+"kg":""}</p>${cmp(all)}${h.length?h.map(x=>`<div class="hr"><span>${fd(x.d)}</span><span>${fmt(x.sets)}</span></div>`).join(""):`<p class="hint" style="margin:0">Nothing logged yet.</p>`}</div>`}).join(""):"")}).join("");
+    const e=X(id),p=(d.plan||{})[id]||[],all=hist(id),h=all.filter(x=>x.d>=win()).slice(-3).reverse(),best=Math.max(0,...all.flatMap(x=>x.sets.map(s=>s.m!==undefined?+s.m||0:+s.w||0))),tm=((d.mode||{})[id]||(e.c=="Cardio"?"t":"s"))=="t";
+    return `<div class="ex pc"><b>${e.n}</b><p class="hint" style="margin:2px 0 6px">Target: ${tm?((d.tp||{})[id]?d.tp[id]+" min":"not set"):p.length?fmt(p):"not set"}${best?" · Best "+best+(tm?" min":"kg"):""}</p>${cmp(all)}${h.length?h.map(x=>`<div class="hr"><span>${fd(x.d)}</span><span>${fmt(x.sets)}</span></div>`).join(""):`<p class="hint" style="margin:0">Nothing logged yet.</p>`}</div>`}).join(""):"")}).join("");
 }
 const PEN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-const card=(e,act,key)=>`<div class="ex"><div style="display:flex;align-items:center"><button class="row grow" data-tog="${key}"><span class="grow"><b>${e.n}</b><small>${e.c} · ${e.m}${key[0]=="p"&&sets(e.id).filter(done).length?" · "+sets(e.id).filter(done).length+" done":""}</small></span><span>${open.has(key)?"−":"+"}</span></button>${act}</div>${open.has(key)?`<div class="how">${key[0]=="p"?logUI(e.id):""}<ol>${e.s.map(x=>`<li>${x}</li>`).join("")}</ol><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+" exercise form")}" target="_blank" rel="noopener">Watch a demo</a></div>`:""}</div>`;
+const card=(e,act,key)=>`<div class="ex"><div style="display:flex;align-items:center"><button class="row grow" data-tog="${key}"><span class="grow"><b>${e.n}</b><small>${e.c} · ${e.m}${key[0]=="p"&&sets(e.id).filter(done).length?" · "+sets(e.id).filter(done).length+" done":""}</small></span><span>${open.has(key)?"−":"+"}</span></button>${act}</div>${open.has(key)?`<div class="how">${key[0]=="p"?logUI(e.id):""}<ol>${e.s.map(x=>`<li>${x}</li>`).join("")}</ol><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+" exercise form")}" target="_blank" rel="noopener">Watch a demo</a>${e.id>=10000?`<br><button class="ghost" data-delcx="${e.id}" style="margin-top:10px">${delcx==e.id?"Tap again to delete this custom exercise":"Delete custom exercise"}</button>`:""}</div>`:""}</div>`;
 function plan(){
-  if(home)return `<button class="back" data-area="">‹ Home</button><div class="tiles">${S.days.map((x,i)=>`<button class="tile" style="--c:${WC[i%WC.length]}" data-open="${i}"><span class="cnt">${x.items.length}</span><span class="tx"><span class="tn">${esc(x.name)}</span><span class="pv">${x.items.length?x.items.slice(0,3).map(id=>EX[id].n).join(", "):"No exercises yet"}</span></span></button>`).join("")}</div><button class="tile plus" data-newday aria-label="Add workout">+</button>`;
+  if(home)return `<button class="back" data-area="">‹ Home</button><div class="tiles">${S.days.map((x,i)=>`<button class="tile" style="--c:${WC[i%WC.length]}" data-open="${i}"><span class="cnt">${x.items.length}</span><span class="tx"><span class="tn">${esc(x.name)}</span><span class="pv">${x.items.length?x.items.slice(0,3).map(id=>X(id).n).join(", "):"No exercises yet"}</span></span></button>`).join("")}</div><button class="tile plus" data-newday aria-label="Add workout">+</button>`;
   const d=S.days[S.sel];
-  return `<button class="back" data-home>‹ All workouts</button>${note?`<div class="note">${note}</div>`:""}<div class="days">${S.days.map((x,i)=>`<button class="pill ${i==S.sel?"on":""}" style="--c:${WC[i%WC.length]}" data-day="${i}">${esc(x.name)}</button>`).join("")}<button class="pill" data-newday>+</button></div>
+  return `${restUI()}<button class="back" data-home>‹ All workouts</button>${note?`<div class="note">${note}</div>`:""}<div class="days">${S.days.map((x,i)=>`<button class="pill ${i==S.sel?"on":""}" style="--c:${WC[i%WC.length]}" data-day="${i}">${esc(x.name)}</button>`).join("")}<button class="pill" data-newday>+</button></div>
   <div class="wh">${editing?`<input class="title" id="dn" value="${esc(d.name)}" aria-label="Workout name"><button class="done" data-edit>Done</button>`:`<h2 class="wt">${esc(d.name)}</h2><button class="done fin" data-fin ${d.items.reduce((c,id)=>c+sets(id).filter(done).length,0)?"":"disabled"}>Complete workout</button><button class="x" data-edit aria-label="Edit workout">${PEN}</button>`}</div>
-  ${d.items.length?d.items.map((id,k)=>`<div class="sw"><button class="del" data-rm="${k}">Delete</button>${card(EX[id],"","p"+S.sel+"-"+k).replace('class="ex"','class="ex slide"')}</div>`).join(""):`<div class="empty">${editing?"Nothing planned yet. Tap Add exercises.":"Nothing planned yet. Tap the pencil to add exercises."}</div>`}
-  ${editing?`<button class="add" data-pick>Add exercises</button>`:""}
+  ${d.items.length?d.items.map((id,k)=>`<div class="sw"><button class="del" data-rm="${k}">Delete</button>${card(X(id),"","p"+S.sel+"-"+k).replace('class="ex"','class="ex slide"')}</div>`).join(""):`<div class="empty">${editing?"Nothing planned yet. Tap Add exercises.":"Nothing planned yet. Tap the pencil to add exercises."}</div>`}
+  ${editing?`<div class="two" style="margin-top:10px"><button class="add" data-pick style="margin:0">Add exercises</button><button class="ghost" data-cust style="margin:0">+ Custom</button></div>`:""}
   ${editing&&S.days.length>1?`<button class="ghost" data-delday>${confirmDel?"Tap again to delete this workout":"Delete this workout"}</button>`:""}`;
 }
-function filt(){return EX.filter(e=>(cat=="All"||e.c==cat||(cat=="Legs"&&/quad|hamstring|glute|calves|legs|thigh/i.test(e.m)))&&(e.n+" "+e.m).toLowerCase().includes(q.toLowerCase()))}
+function filt(){return ALL().filter(e=>(cat=="All"||e.c==cat||(cat=="Legs"&&/quad|hamstring|glute|calves|legs|thigh/i.test(e.m)))&&(e.n+" "+e.m).toLowerCase().includes(q.toLowerCase()))}
 const chips=()=>`<div class="chips">${["All",...CATS].map(c=>`<button class="chip ${c==cat?"on":""}" data-cat="${c}">${c}</button>`).join("")}</div>`;
-function lib(){return `<input class="search" id="q" placeholder="Search exercises or muscles" value="${esc(q)}">${chips()}<div id="list">${list()}</div>`}
+function lib(){return `<input class="search" id="q" placeholder="Search exercises or muscles" value="${esc(q)}">${chips()}<button class="ghost" data-cust="lib" style="margin:0 0 10px">+ Custom exercise</button><div id="list">${list()}</div>`}
 const list=()=>filt().map(e=>card(e,`<button class="addbtn" data-addto="${e.id}">Add</button>`,"l"+e.id)).join("")||`<div class="empty">No matches. Try another search.</div>`;
 function render(){
   document.querySelector("nav").style.display=area=="work"?"flex":"none";
@@ -386,11 +560,11 @@ function render(){
 }
 function picker(){
   const d=S.days[S.sel];
-  $("panel").innerHTML=`<div class="stick"><div class="top"><h2>Add to ${esc(d.name)}</h2><div class="btns"><button class="fbtn ${cat=="All"?"":"on"}" data-filt>${cat=="All"?"Filter":"Filter: "+cat}</button><button class="done" data-close>Done</button></div></div><input class="search" id="pq" placeholder="Search" value="${esc(q)}">${fOpen?chips():""}</div><div id="plist">${plist()}</div>`;
+  $("panel").innerHTML=`<div class="stick"><div class="top"><h2>Add to ${esc(d.name)}</h2><div class="btns"><button class="fbtn ${cat=="All"?"":"on"}" data-filt>${cat=="All"?"Filter":"Filter: "+cat}</button><button class="done" data-close>Done</button></div></div><input class="search" id="pq" placeholder="Search" value="${esc(q)}">${fOpen?chips():""}</div><button class="ghost" data-cust style="margin:0 0 10px">+ Custom exercise</button><div id="plist">${plist()}</div>`;
 }
 function plist(){const d=S.days[S.sel];return filt().map(e=>`<div class="ex"><button class="row" data-add="${e.id}"><span class="grow"><b>${e.n}</b><small>${e.c} · ${e.m}</small></span><span class="tick">${d.items.includes(e.id)?"Added ✓":"+ Add"}</span></button></div>`).join("")||`<div class="empty">No matches.</div>`}
 function pickDay(id){
-  const e=EX[id];
+  const e=X(id);
   $("panel").innerHTML=`<div class="stick"><div class="top"><h2>Add to which workout?</h2><button class="done" data-shut>Done</button></div><p style="margin:0;color:var(--mute)">${e.n}</p></div>`+S.days.map((d,i)=>`<div class="ex"><button class="row" data-into="${i}" data-eid="${id}"><span class="grow"><b>${esc(d.name)}</b><small>${d.items.length} exercise${d.items.length==1?"":"s"}</small></span><span class="tick">${d.items.includes(id)?"Added ✓":"+ Add"}</span></button></div>`).join("");
   $("sheet").classList.add("open");
 }
@@ -418,7 +592,17 @@ document.addEventListener("click",ev=>{
   else if(D.hm){hm=hm==D.hm?null:D.hm;render()}
   else if(D.mf){mf=D.mf;render()}
   else if(D.meal){meal=D.meal;render()}
+  else if(D.cust!==undefined){cf={n:"",d:"",add:D.cust!="lib"};$("panel").innerHTML=custUI();$("sheet").classList.add("open")}
+  else if(D.savecx!==undefined){
+    const n=(cf.n||"").trim();
+    if(n){S.custom=S.custom||[];const id=10000+S.custom.length,s=(cf.d||"").split("\n").map(x=>x.trim()).filter(Boolean);
+      S.custom.push({id,n,c:"Custom",m:"Your own",s:s.length?s:["Your own exercise."],del:false});
+      if(cf.add){const dd=S.days[S.sel];dd.items.push(id);open.add("p"+S.sel+"-"+(dd.items.length-1))}
+      save();$("sheet").classList.remove("open");render()}
+  }
+  else if(D.delcx!==undefined){const id=+D.delcx;if(delcx!=id){delcx=id;render()}else{const c=(S.custom||[]).find(x=>x.id==id);if(c)c.del=true;S.days.forEach(d=>{d.items=d.items.filter(i=>i!=id)});delcx=0;open.clear();save();render()}}
   else if(D.scan!==undefined){scan()}
+  else if(D.lbl!==undefined){$("lbl").click()}
   else if(D.stop!==undefined){stopScan();$("sheet").classList.remove("open")}
   else if(D.newf!==undefined){ff={n:"",u:0,k:"",p:"",c:"",f:"",a:"1",bc:"",msg:""};openForm()}
   else if(D.usef!==undefined){const x=S.myf[+D.usef];if(mf!="All")meal=mf;ff={...x,a:x.a||(x.u?"100":"1"),msg:""};openForm()}
@@ -435,10 +619,17 @@ document.addEventListener("click",ev=>{
   else if(D.range!==undefined){range=+D.range;render()}
   else if(D.po!==undefined){const k=+D.po;po.has(k)?po.delete(k):po.add(k);render()}
   else if(D.bk){const t=$("bk"),m=s=>{$("bkm").textContent=s};if(D.bk=="copy"){t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value).then(()=>m("Copied. Paste it somewhere safe, like Notes."),()=>m("Select all the text above and copy it."))}catch(e){m("Select all the text above and copy it.")}}else{try{const p=JSON.parse(t.value);if(!p||!Array.isArray(p.days))throw 0;S=p;S.log=S.log||{};save();home=true;render();$("bkm").textContent="Restored your workouts and history."}catch(e){m("That doesn’t look like a backup. Paste the full text first.")}}}
-  else if(D.fin!==undefined){const d=S.days[S.sel],t0=TD();let n=0;d.items.forEach(id=>{const a=sets(id),ok=a.filter(done);if(ok.length){n+=ok.length;S.log[t0]=S.log[t0]||{};S.log[t0][id]=(S.log[t0][id]||[]).concat(ok.map(s=>({w:s.w,r:s.r})));const rest=a.filter(s=>!done(s));if(rest.length)dr()[id]=rest;else delete dr()[id]}});if(n){note="Saved "+n+" set"+(n==1?"":"s")+" to Progress ✓";setTimeout(()=>{note="";const e=document.querySelector(".note");if(e)e.remove()},3000)}open.clear();save();render()}
+  else if(D.fin!==undefined){const d=S.days[S.sel],t0=TD();let n=0;d.items.forEach(id=>{const a=sets(id),ok=a.filter(done);if(ok.length){n+=ok.length;S.log[t0]=S.log[t0]||{};S.log[t0][id]=(S.log[t0][id]||[]).concat(ok.map(s=>s.m!==undefined?{m:s.m}:{w:s.w,r:s.r}));const rest=a.filter(s=>!done(s));if(rest.length)dr()[id]=rest;else delete dr()[id]}});if(n){note="Saved "+n+" set"+(n==1?"":"s")+" to Progress ✓";setTimeout(()=>{note="";const e=document.querySelector(".note");if(e)e.remove()},3000)}open.clear();save();render()}
   else if(D.tick!==undefined){const s=sets(+D.tick)[+D.i];s.ok=!done(s);save();render()}
-  else if(D.apset!==undefined){const a=planOf(+D.apset,1),p=a[a.length-1]||{};a.push({w:p.w||"",r:p.r||""});save();render()}
-  else if(D.rpset!==undefined){planOf(+D.rpset).splice(+D.i,1);save();render()}
+  else if(D.apset!==undefined){const a=planOf(+D.apset,1),p=a[a.length-1]||{};a.push({w:p.w||"",r:p.r||""});syncT(+D.apset);save();render()}
+  else if(D.rpset!==undefined){planOf(+D.rpset).splice(+D.i,1);syncT(+D.rpset);save();render()}
+  else if(D.mode){const [i,m]=D.mode.split(":"),d=S.days[S.sel];d.mode=d.mode||{};d.mode[i]=m;syncT(+i);save();render()}
+  else if(D.rs){S.rs=+D.rs;save();const e=$("rest");if(e)e.outerHTML=restUI()}
+  else if(D.rest!==undefined){
+    if(rt&&Date.now()<rt){rt=0;relWL()}else{rt=Date.now()+(S.rs||120)*1000;rdn=false;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>{wl=l}).catch(()=>{})}catch(e){}}
+    const e=$("rest");if(e)e.outerHTML=restUI();
+  }
+  else if(D.qpa!==undefined){const id=+D.qpa,q=qp[id]||{},p=planOf(id),n=Math.max(0,Math.min(20,Math.round(+q.s||p.length||0)));if(n){const r=q.r!==undefined?q.r:(p[0]?p[0].r:""),w=q.w!==undefined?q.w:(p[0]?p[0].w:""),a=planOf(id,1);a.length=0;for(let i=0;i<n;i++)a.push({w,r});delete qp[id];syncT(id);save();render()}}
   else if(D.delday!==undefined){if(!confirmDel){confirmDel=true;render()}else{S.days.splice(S.sel,1);S.sel=Math.max(0,S.sel-1);editing=false;confirmDel=false;home=true;save();render()}}
   else if(D.edit!==undefined){editing=!editing;confirmDel=false;render()}
   else if(D.rm!==undefined){S.days[S.sel].items.splice(+D.rm,1);open.clear();save();render()}
@@ -447,7 +638,7 @@ document.addEventListener("click",ev=>{
   else if(D.shut!==undefined){$("sheet").classList.remove("open")}
   else if(D.tog){open.has(D.tog)?open.delete(D.tog):open.add(D.tog);render()}
   else if(D.pick!==undefined){q="";cat="All";fOpen=false;picker();$("sheet").classList.add("open")}
-  else if(D.add!==undefined){S.days[S.sel].items.push(+D.add);save();$("plist").innerHTML=plist()}
+  else if(D.add!==undefined){S.days[S.sel].items.push(+D.add);open.add("p"+S.sel+"-"+(S.days[S.sel].items.length-1));save();$("plist").innerHTML=plist()}
   else if(D.close!==undefined){$("sheet").classList.remove("open");q="";cat="All";render()}
   else if(D.filt!==undefined){fOpen=!fOpen;picker()}
   else if(D.cat){cat=D.cat;if($("sheet").classList.contains("open")){fOpen=false;picker()}else render()}
@@ -458,14 +649,30 @@ document.addEventListener("click",ev=>{
 document.addEventListener("input",ev=>{
   const t=ev.target;
   if(t.id=="dn"){S.days[S.sel].name=t.value||"Day "+(S.sel+1);const p=document.querySelector(".pill.on");if(p)p.textContent=S.days[S.sel].name;save()}
+  else if(t.dataset.cf!==undefined){cf[t.dataset.cf]=t.value}
   else if(t.dataset.ff!==undefined){ff[t.dataset.ff]=t.value}
   else if(t.id=="sq"){sq=t.value;$("sl").innerHTML=slist()}
   else if(t.id=="sq2"){sq=t.value;$("fl").innerHTML=fcur()}
+  else if(t.dataset.tp!==undefined){const d=S.days[S.sel];d.tp=d.tp||{};d.tp[t.dataset.tp]=t.value;syncT(+t.dataset.tp);save()}
+  else if(t.dataset.qp){qp[t.dataset.qid]=qp[t.dataset.qid]||{};qp[t.dataset.qid][t.dataset.qp]=t.value}
   else if(t.dataset.pf){S.prof=S.prof||{};S.prof[t.dataset.pf]=t.value;save();const r=$("res");if(r)r.innerHTML=resUI();const b=$("cs");if(b)b.disabled=!tg(S.prof)}
-  else if(t.dataset.f){const a=t.dataset.pl?planOf(+t.dataset.ex):sets(+t.dataset.ex);a[+t.dataset.i][t.dataset.f]=t.value;save()}
+  else if(t.dataset.f){const a=t.dataset.pl?planOf(+t.dataset.ex):sets(+t.dataset.ex);a[+t.dataset.i][t.dataset.f]=t.value;if(t.dataset.pl)syncT(+t.dataset.ex);save()}
   else if(t.id=="q"){q=t.value;$("list").innerHTML=list()}
   else if(t.id=="pq"){q=t.value;$("plist").innerHTML=plist()}
 });
+let rt=0,rdn=false,ac=null,wl=null;
+const relWL=()=>{try{wl&&wl.release()}catch(e){}wl=null};
+const fm=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const rmm=()=>{if(!rt)return fm(S.rs||120);const s=Math.max(0,Math.ceil((rt-Date.now())/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const restUI=()=>{const run=rt&&Date.now()<rt,fin=rt&&!run;return `<div class="rest ${run?"run":fin?"fin":""}" id="rest"><span class="rl">${fin?"Go!":"Rest"}</span><span class="rtm" id="rtm">${fin?"0:00":rmm()}</span><button class="done" data-rest>${run?"Reset":fin?"Restart":"Start"}</button>${!rt?`<div class="rchips">${[30,60,90,120].map(s=>`<button class="chip ${(S.rs||120)==s?"on":""}" data-rs="${s}">${s}s</button>`).join("")}</div>`:""}</div>`};
+const beep=()=>{try{const c=ac||(ac=new (window.AudioContext||window.webkitAudioContext)());[0,.25,.5].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.15)});if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}};
+setInterval(()=>{
+  if(!rt)return;
+  const now=Date.now();
+  if(now>=rt+20000){rt=0;rdn=false;const e=$("rest");if(e)e.outerHTML=restUI();return}
+  if(now>=rt){if(!rdn){rdn=true;beep();relWL();const e=$("rest");if(e)e.outerHTML=restUI()}}
+  else{const t=$("rtm");if(t)t.textContent=rmm()}
+},250);
 let sx=0,sy=0,el=null,base=0,lock=0,dx=0;
 document.addEventListener("touchstart",e=>{
   const s=e.target.closest(".slide");
@@ -484,6 +691,18 @@ document.addEventListener("touchend",()=>{
 });
 render();
 </script>
-<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+async function chkUpdate(){
+  try{
+    const r=await fetch("index.html",{method:"HEAD",cache:"no-cache"}),v=r.headers.get("etag")||r.headers.get("last-modified")||"",o=localStorage.getItem("gp-ver");
+    localStorage.setItem("gp-ver",v);
+    const last=+sessionStorage.getItem("gp-rl")||0;
+    if(o&&v&&o!==v&&Date.now()-last>60000){sessionStorage.setItem("gp-rl",Date.now());location.reload()}
+  }catch(e){}
+}
+window.addEventListener("load",chkUpdate);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkUpdate()});
+</script>
 </body>
 </html>
